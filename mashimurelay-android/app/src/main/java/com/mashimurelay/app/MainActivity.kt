@@ -4737,6 +4737,15 @@ class MainActivity : Activity() {
         val etSearch = root.findViewById<EditText>(R.id.etPmSearch)
         val cardsContainer = root.findViewById<LinearLayout>(R.id.pmCardsContainer)
 
+        if (PracticalModulesManager.HIDE_BUILTIN_AUTOMOTIVE_MODULES) {
+            chipOto?.visibility = View.GONE
+            if (activeModuleFilter == "otomotif") {
+                activeModuleFilter = "industri"
+            }
+        } else {
+            chipOto?.visibility = View.VISIBLE
+        }
+
         val customCount = PracticalModulesManager.getCustomModules(this).size
         chipGuru?.text = "Modul Guru ($customCount)"
         updateDrawerModulesBadge()
@@ -5006,6 +5015,23 @@ class MainActivity : Activity() {
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { topMargin = pmDp(5) }
+            })
+        }
+        if (mod.exampleCircuitJson.isNullOrBlank()) {
+            val modeBadgeFill = Color.parseColor(if (isLight) "#ecfdf5" else "#0f2e24")
+            val modeBadgeStroke = Color.parseColor(if (isLight) "#6ee7b7" else "#10b981")
+            val modeBadgeText = Color.parseColor(if (isLight) "#047857" else "#6ee7b7")
+            heroBox.addView(TextView(this).apply {
+                text = "Mode Latihan Mandiri"
+                setTextColor(modeBadgeText)
+                textSize = 11f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                background = makePmRoundedDrawable(modeBadgeFill, modeBadgeStroke, 6)
+                setPadding(pmDp(9), pmDp(4), pmDp(9), pmDp(4))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = pmDp(8) }
             })
         }
         detailBody?.addView(heroBox)

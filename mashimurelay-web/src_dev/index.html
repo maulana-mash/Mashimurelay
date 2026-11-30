@@ -688,20 +688,28 @@
             <div id="teacherJobsheetError" style="display: none; margin-top: 6px; font-size: 11px; color: #f87171;"></div>
           </div>
 
-          <!-- Panel Lampiran Multi-Modul Mandiri Guru -->
+          <!-- Panel Lampiran Multi-Modul (Otomotif Bawaan & Modul Mandiri Guru) -->
           <div class="teacher-task-modules-box">
             <div class="teacher-task-modules-head">
               <div>
                 <div class="teacher-task-modules-title">
-                  Lampirkan Modul Mandiri Guru (Opsional)
+                  Lampirkan Modul ke QR Tugas (Opsional)
                   <span id="teacherTaskModulesCountBadge" class="pm-pill-mini">0 dipilih</span>
                 </div>
-                <div class="teacher-task-modules-sub">Bisa pilih lebih dari 1 modul. Tersimpan otomatis lokal di HP siswa &amp; dapat dihapus siswa kapan saja.</div>
+                <div class="teacher-task-modules-sub">Pilih Modul Otomotif bawaan atau Modul Mandiri Guru. Tersimpan otomatis lokal di HP siswa.</div>
               </div>
               <button id="btnQuickCreateModuleFromTask" type="button" class="btn btn-sm" style="font-size: 11px; padding: 5px 9px; flex-shrink: 0;">
                 + Buat Modul
               </button>
             </div>
+            <label id="teacherTaskIncludeExampleWrap" class="teacher-task-example-toggle" for="chkTeacherTaskIncludeExample">
+              <input id="chkTeacherTaskIncludeExample" type="checkbox" />
+              <div class="teacher-task-example-toggle-body">
+                <span class="teacher-task-example-toggle-title">Sertakan contoh rangkaian (kunci jawaban)</span>
+                <span id="teacherTaskIncludeExampleHint" class="teacher-task-example-toggle-sub">Nonaktif: siswa hanya menerima materi, tabel pin, langkah kerja, video &amp; tombol Mulai Latihan.</span>
+              </div>
+              <span id="teacherTaskIncludeExampleTag" class="teacher-task-example-tag">Tanpa Kunci</span>
+            </label>
             <div id="teacherTaskModulesList" class="teacher-task-modules-list">
               <!-- Populated dynamically by app.js -->
             </div>

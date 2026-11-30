@@ -43,6 +43,14 @@ data class ModuleCompletionInfo(
 
 object PracticalModulesManager {
 
+    /**
+     * Mode Latihan Mandiri (Eksperimen):
+     * true  -> menyembunyikan modul & contoh rangkaian Otomotif bawaan di HP siswa
+     *          (siswa menerima modul otomotif bertahap dari PC guru via QR/Hotspot).
+     * false -> menampilkan seluruh modul bawaan (Industri + Otomotif).
+     */
+    const val HIDE_BUILTIN_AUTOMOTIVE_MODULES = true
+
     private const val CUSTOM_MODULES_FILE = "teacher_modules.json"
     private const val PROGRESS_PREFS = "mashimurelay_module_progress"
 
@@ -55,7 +63,12 @@ object PracticalModulesManager {
             val raw = context.assets.open("practical_modules.json")
                 .bufferedReader(Charsets.UTF_8)
                 .use { it.readText() }
-            parseModuleArray(JSONArray(raw), isBuiltinDefault = true)
+            val parsed = parseModuleArray(JSONArray(raw), isBuiltinDefault = true)
+            if (HIDE_BUILTIN_AUTOMOTIVE_MODULES) {
+                parsed.filter { it.track != "otomotif" }
+            } else {
+                parsed
+            }
         } catch (_: Exception) {
             emptyList()
         }

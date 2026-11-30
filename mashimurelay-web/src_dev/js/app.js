@@ -6146,11 +6146,32 @@ document.addEventListener('DOMContentLoaded', () => {
   // Modul Praktikum SMK & Pembuat Modul Mandiri Guru
   // =========================================================================
   const selectedTeacherTaskModuleIds = new Set();
+  let includeExampleInTeacherTaskModules = false;
+
+  function getAttachableTeacherTaskModules() {
+    if (typeof MashimurelayModules === 'undefined') {
+      return { automotive: [], custom: [] };
+    }
+    const allBuiltins = MashimurelayModules.getAllModules().filter(m => m && m.isBuiltin !== false && !String(m.id || '').startsWith('mod_guru_'));
+    const automotive = allBuiltins.filter(m => String(m.track || '').toLowerCase() === 'otomotif');
+    const custom = MashimurelayModules.getCustomModules();
+    return { automotive, custom };
+  }
 
   function getSelectedTeacherTaskModules() {
     if (typeof MashimurelayModules === 'undefined') return [];
-    const customs = MashimurelayModules.getCustomModules();
-    return customs.filter(m => selectedTeacherTaskModuleIds.has(m.id));
+    const { automotive, custom } = getAttachableTeacherTaskModules();
+    const pool = automotive.concat(custom);
+    return pool
+      .filter(m => selectedTeacherTaskModuleIds.has(m.id))
+      .map(m => {
+        const clone = Object.assign({}, m, { isBuiltin: false });
+        if (!includeExampleInTeacherTaskModules) {
+          clone.exampleCircuit = null;
+          delete clone.exampleCircuitJson;
+        }
+        return clone;
+      });
   }
 
   function importTeacherModulesFromCircuit(circuit) {
@@ -6189,11 +6210,37 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderTeacherTaskModulesPicker() {
     const listEl = document.getElementById('teacherTaskModulesList');
     const badgeEl = document.getElementById('teacherTaskModulesCountBadge');
+    const chkIncludeExample = document.getElementById('chkTeacherTaskIncludeExample');
+    const wrapIncludeExample = document.getElementById('teacherTaskIncludeExampleWrap');
+    const hintIncludeExample = document.getElementById('teacherTaskIncludeExampleHint');
+    const tagIncludeExample = document.getElementById('teacherTaskIncludeExampleTag');
     if (!listEl || typeof MashimurelayModules === 'undefined') return;
 
-    const customs = MashimurelayModules.getCustomModules();
+    const syncIncludeExampleUi = () => {
+      if (chkIncludeExample) chkIncludeExample.checked = includeExampleInTeacherTaskModules;
+      if (wrapIncludeExample) wrapIncludeExample.classList.toggle('is-unlocked', includeExampleInTeacherTaskModules);
+      if (tagIncludeExample) tagIncludeExample.textContent = includeExampleInTeacherTaskModules ? 'Dengan Kunci' : 'Tanpa Kunci';
+      if (hintIncludeExample) {
+        hintIncludeExample.textContent = includeExampleInTeacherTaskModules
+          ? 'Aktif: siswa juga menerima contoh rangkaian jadi (cocok untuk sesi pembahasan).'
+          : 'Nonaktif: siswa hanya menerima materi, tabel pin, langkah kerja, video & tombol Mulai Latihan.';
+      }
+    };
+
+    if (chkIncludeExample && !chkIncludeExample.dataset.bound) {
+      chkIncludeExample.dataset.bound = '1';
+      chkIncludeExample.addEventListener('change', (e) => {
+        includeExampleInTeacherTaskModules = Boolean(e.target.checked);
+        syncIncludeExampleUi();
+      });
+    }
+    syncIncludeExampleUi();
+
+    const { automotive, custom } = getAttachableTeacherTaskModules();
+    const allAttachable = automotive.concat(custom);
+
     // Bersihkan ID yang sudah tidak ada
-    const validIds = new Set(customs.map(m => m.id));
+    const validIds = new Set(allAttachable.map(m => m.id));
     Array.from(selectedTeacherTaskModuleIds).forEach(id => {
       if (!validIds.has(id)) selectedTeacherTaskModuleIds.delete(id);
     });
@@ -6202,38 +6249,59 @@ document.addEventListener('DOMContentLoaded', () => {
       badgeEl.textContent = `${selectedTeacherTaskModuleIds.size} dipilih`;
     }
 
-    if (customs.length === 0) {
-      listEl.innerHTML = `<div class="teacher-task-modules-empty">Belum ada Modul Mandiri Guru. Klik <strong>+ Buat Modul</strong> untuk menyusun modul praktikum Anda sendiri.</div>`;
-      return;
-    }
-
     listEl.innerHTML = '';
-    customs.forEach(mod => {
-      const checked = selectedTeacherTaskModuleIds.has(mod.id);
-      const row = document.createElement('label');
-      row.className = `teacher-task-module-item ${checked ? 'is-selected' : ''}`;
-      const kitCnt = Array.isArray(mod.allowedComponents) ? mod.allowedComponents.length : 0;
-      const trackLabel = mod.track === 'industri' ? 'Industri' : (mod.track === 'otomotif' ? 'Otomotif' : 'Umum');
-      row.innerHTML = `
-        <input type="checkbox" ${checked ? 'checked' : ''} />
-        <div style="min-width: 0; flex: 1;">
-          <div style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(mod.title)}</div>
-          <div style="font-size: 10.5px; color: var(--text-secondary);">${escapeHtml(trackLabel)} · ${escapeHtml(mod.subject || 'Modul Guru')}${kitCnt > 0 ? ` · Kit ${kitCnt} komponen` : ''}</div>
-        </div>
-      `;
-      const cb = row.querySelector('input[type="checkbox"]');
-      cb.addEventListener('change', (e) => {
-        if (e.target.checked) {
-          selectedTeacherTaskModuleIds.add(mod.id);
-          row.classList.add('is-selected');
-        } else {
-          selectedTeacherTaskModuleIds.delete(mod.id);
-          row.classList.remove('is-selected');
+
+    const appendModuleGroup = (groupTitle, items, emptyText) => {
+      const lbl = document.createElement('div');
+      lbl.className = 'teacher-task-modules-group-label';
+      lbl.textContent = groupTitle;
+      listEl.appendChild(lbl);
+
+      if (items.length === 0) {
+        if (emptyText) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'teacher-task-modules-empty';
+          emptyEl.innerHTML = emptyText;
+          listEl.appendChild(emptyEl);
         }
-        if (badgeEl) badgeEl.textContent = `${selectedTeacherTaskModuleIds.size} dipilih`;
+        return;
+      }
+
+      items.forEach(mod => {
+        const checked = selectedTeacherTaskModuleIds.has(mod.id);
+        const row = document.createElement('label');
+        row.className = `teacher-task-module-item ${checked ? 'is-selected' : ''}`;
+        const kitCnt = Array.isArray(mod.allowedComponents) ? mod.allowedComponents.length : 0;
+        const trackLabel = mod.track === 'industri' ? 'Industri' : (mod.track === 'otomotif' ? 'Otomotif' : 'Umum');
+        const codePrefix = mod.code ? `<span style="font-family:monospace;font-size:10.5px;color:#38bdf8;margin-right:5px;">${escapeHtml(mod.code)}</span>` : '';
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} />
+          <div style="min-width: 0; flex: 1;">
+            <div style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${codePrefix}${escapeHtml(mod.title)}</div>
+            <div style="font-size: 10.5px; color: var(--text-secondary);">${escapeHtml(trackLabel)} · ${escapeHtml(mod.subject || 'Modul Guru')}${kitCnt > 0 ? ` · Kit ${kitCnt} komponen` : ''}</div>
+          </div>
+        `;
+        const cb = row.querySelector('input[type="checkbox"]');
+        cb.addEventListener('change', (e) => {
+          if (e.target.checked) {
+            selectedTeacherTaskModuleIds.add(mod.id);
+            row.classList.add('is-selected');
+          } else {
+            selectedTeacherTaskModuleIds.delete(mod.id);
+            row.classList.remove('is-selected');
+          }
+          if (badgeEl) badgeEl.textContent = `${selectedTeacherTaskModuleIds.size} dipilih`;
+        });
+        listEl.appendChild(row);
       });
-      listEl.appendChild(row);
-    });
+    };
+
+    appendModuleGroup('Modul Otomotif Bawaan (TKR)', automotive, '');
+    appendModuleGroup(
+      'Modul Mandiri Guru (Kustom)',
+      custom,
+      'Belum ada Modul Mandiri Guru. Klik <strong>+ Buat Modul</strong> untuk menyusun modul Anda sendiri.'
+    );
   }
 
   (function initPracticalModulesUI() {
