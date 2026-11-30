@@ -1,0 +1,6 @@
+<!-- Mashimurelay Clean-Room IEC 60617 Vector Symbol -->
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <path id="mainPath1" style="fill:none;stroke:#ffffff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" d="M 7 83.5 L 60 36 V 0 M 0 50 H -10 V 70 H -20 M -10 60 H -5 M -2 60 H 3 M 6 60 H 11 M 14 60 H 19 M 22 60 H 27 M 30 60 H 33.5 M 18 78 H 0 V 120 M 69 78 H 51 M 102 78 H 120 V 120" />
+  <path id="mainPath2" display="none" style="display:none;fill:none;stroke:#ffffff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" d="M 55 83.5 L 60 36 V 0 M 24 50 H 14 V 70 H 4 M 14 60 H 19 M 22 60 H 27 M 30 60 H 35 M 38 60 H 43 M 46 60 H 51 M 54 60 H 57.5 M 18 78 H 0 V 120 M 69 78 H 51 M 102 78 H 120 V 120" />
+  <path id="mainPath3" display="none" style="display:none;fill:none;stroke:#ffffff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" d="M 113 83.5 L 60 36 V 0 M 52 50 H 42 V 70 H 32 M 42 60 H 47 M 50 60 H 55 M 58 60 H 63 M 66 60 H 71 M 74 60 H 79 M 82 60 H 85.5 M 18 78 H 0 V 120 M 69 78 H 51 M 102 78 H 120 V 120" />
+</svg>

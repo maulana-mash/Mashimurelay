@@ -1,0 +1,15 @@
+{
+  "name": "mashimurelay-web",
+  "version": "1.0.0",
+  "description": "Mashimurelay - Electromechanical Relay CAD Simulator Web & Mobile PWA",
+  "private": true,
+  "scripts": {
+    "start": "python serve.py --no-browser",
+    "serve": "python serve.py",
+    "build": "node scripts/build-secure.js",
+    "test": "node --test tests/core.test.js"
+  },
+  "devDependencies": {
+    "terser": "^5.51.2"
+  }
+}

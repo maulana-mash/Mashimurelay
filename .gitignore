@@ -1,0 +1,58 @@
+# ========================================================
+# Mashimurelay Monorepo — Unified Git Ignore Rules
+# (Web / PWA + Windows Tauri + Android Native Kotlin)
+# ========================================================
+
+# Node.js & Frontend Build Outputs
+node_modules/
+package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+mashimurelay-web/dist/
+mashimurelay-web/public/
+mashimurelay-windows/dist/
+
+# Rust / Cargo / Tauri Build Outputs
+target/
+mashimurelay-windows/src-tauri/target/
+mashimurelay-windows/src-tauri/gen/schemas/
+**/*.rs.bk
+
+# Android / Gradle Build Outputs
+.gradle/
+**/build/
+mashimurelay-android/local.properties
+mashimurelay-android/release-apk/
+*.hprof
+
+# Large Binary Releases & Archives (Distribute via GitHub Releases / Drive)
+*.apk
+*.aab
+*.exe
+*.msi
+*.pdb
+*.zip
+Release_Output/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local Audit Scratch Reports
+AUDIT_PONYTAIL_*.md
+
+# IDEs & OS Files
+.vscode/
+.idea/
+*.iml
+*.suo
+*.user
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+*.log
+*.tmp
+*.bak
